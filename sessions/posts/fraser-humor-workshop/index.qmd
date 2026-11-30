@@ -4,7 +4,9 @@ description: "Why humor buys attention, how jokes are built, and writing and del
 presenter: "Dan Fraser"
 affiliation: "Royal Canadian Mounted Police / Fraser Training Solutions"
 day: Saturday
-time: "11:00 AM"
+time: "10:00 AM"
+group: A
+room: "Classroom"
 topics: [Instructor development]
 ---
 

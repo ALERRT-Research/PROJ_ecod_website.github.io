@@ -2,6 +2,7 @@
 # and every session page read this file together with the session folders in
 # sessions/posts/. Sessions are placed by their own `day` and `time` fields;
 # this file only holds what is not a session: the days, their notes, and breaks.
+# Split blocks (Group A / Group B) are set by each session's `group` field.
 #
 # For a new year: change the dates, notes, and breaks here. Nothing else.
 
@@ -11,27 +12,27 @@ days:
   - day: Thursday
     date: "2026-12-03"
     title: "Arrival"
-    note: "Check in at TBarM through the afternoon. The workshop opens with dinner, introductions, and an informal meet-and-greet afterward."
+    note: "Workshop check-in opens at 5:00 PM in the Texas Sage Room (Welcome Center, Building A). Dinner is at 6:00 PM."
 
   - day: Friday
     date: "2026-12-04"
     title: "Session day one"
-    note: "Foundations and control tactics."
+    note: "The opening keynote and one more session for the full group, then the room splits into Groups A and B."
     breaks:
       - time: "12:00 PM"
         label: "Lunch"
       - time: "5:00 PM"
-        label: "Adjourn, then dinner"
+        label: "Dinner"
 
   - day: Saturday
     date: "2026-12-05"
     title: "Session day two"
-    note: "Weapons, scenario design, and delivery."
+    note: "Split blocks all day. Groups A and B swap on the hour."
     breaks:
       - time: "12:00 PM"
         label: "Lunch"
       - time: "5:00 PM"
-        label: "Adjourn, then dinner"
+        label: "Dinner"
 
   - day: Sunday
     date: "2026-12-06"

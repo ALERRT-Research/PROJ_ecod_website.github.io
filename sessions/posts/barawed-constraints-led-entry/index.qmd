@@ -5,6 +5,8 @@ presenter: "Chris Barawed"
 affiliation: "Boise Police Department"
 day: Friday
 time: "1:00 PM"
+group: A
+room: "Movable-wall room"
 topics: [Active attacker]
 ---
 

@@ -6,6 +6,8 @@ role: "Lieutenant"
 affiliation: "Cobb County Police Department, Marietta, Georgia"
 day: Saturday
 time: "8:00 AM"
+group: B
+room: "Open space in movable-wall room"
 topics: [Weapons, Decision-making]
 ---
 

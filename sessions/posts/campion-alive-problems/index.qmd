@@ -6,6 +6,8 @@ role: "Lieutenant, Director of Training"
 affiliation: "Denver Police Department"
 day: Saturday
 time: "3:00 PM"
+group: B
+room: "Mat room"
 topics: [Scenario design]
 ---
 

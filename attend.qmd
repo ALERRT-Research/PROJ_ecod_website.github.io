@@ -66,7 +66,7 @@ There is no live fire. TBarM has no range, so demonstrations use sims, scenarios
 
 ## The four days
 
-Arrive Thursday, December 3, in time for dinner. Friday and Saturday are full session days, everyone in the same room. Sunday morning is breakfast, an informal wrap-up, and checkout. The [program](program.qmd) has the running order.
+Arrive Thursday, December 3: workshop check-in opens at 5:00 PM in the Texas Sage Room, and dinner is at 6:00. Friday and Saturday are full session days. For most blocks the room splits into Group A and Group B, and the groups swap on the hour, so everyone sees every session. Sunday morning is breakfast, an informal wrap-up, and checkout. The [program](program.qmd) has the running order.
 
 ## Questions {#questions}
 

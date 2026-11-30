@@ -4,7 +4,9 @@ description: "Grappling-based methods for the prone subject who tucks his hands 
 presenter: "William Moore"
 affiliation: "Austin Police Department"
 day: Friday
-time: "2:00 PM"
+time: "1:00 PM"
+group: B
+room: "Mat room"
 topics: [Control tactics]
 ---
 

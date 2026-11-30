@@ -5,7 +5,9 @@ presenter: "John Cantarella"
 role: "Northeast Regional Manager"
 affiliation: "ALERRT Center, Texas State University"
 day: Saturday
-time: "4:00 PM"
+time: "3:00 PM"
+group: A
+room: "Classroom"
 topics: [Tactical medicine, Decision-making]
 ---
 

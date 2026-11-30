@@ -247,6 +247,31 @@ blue title band (`title-block-banner`).
 - A local `quarto render` fails if a preview server is running from inside
   `docs/`. Serve it from the repo root instead: `npx http-server docs -p 8765`.
 
+## 2026-11-30: A/B split schedule and the first resource
+
+**Split blocks.** Pete's updated schedule splits the room into Group A and
+Group B for most blocks. Session front matter gained `group` (A or B; leave it
+out for a full-group session) and `room`. Two sessions with the same `day` and
+`time`, one A and one B, form a two-hour split block: Group A starts with the A
+session, Group B with the B session, and they swap on the hour. The filter
+stops the build if a block is not exactly one full-group session or one A plus
+one B, or if blocks overlap.
+
+- Home grid: a split block is two stacked tiles, twice the width of a one-hour
+  tile. During a split block the line under the grid says which presenter has
+  which group right now.
+- Program page: split blocks show both sessions side by side, each labeled
+  "Group A starts here" or "Group B starts here" with its room.
+- Session pages: the header shows both run times by group, the room, and a link
+  to the session running opposite.
+- Copy that said "one room" / "everyone in the same room" now says everyone sees
+  every session. Thursday shows 5:00 PM check-in in the Texas Sage Room and
+  6:00 PM dinner.
+
+**Resources.** First real post: the NY DCJS Research Consortium brief on Colonie
+PD's micro-dosing evaluation (`resources/posts/colonie-micro-dosing-brief/`),
+sent by Chief Gerace for public posting. Linked from his session page.
+
 ## Open items
 
 - Add attendee rows to `data/attendees.csv` as registrations come in (presenters and staff are in)

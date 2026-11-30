@@ -4,7 +4,9 @@ description: "What to teach, what to cut, and how to train it when the equipment
 presenter: "Michal Pospíšil"
 affiliation: "Masaryk University Faculty of Medicine, Brno, Czech Republic"
 day: Saturday
-time: "2:00 PM"
+time: "1:00 PM"
+group: A
+room: "Classroom"
 topics: [Tactical medicine]
 ---
 

@@ -4,7 +4,9 @@ description: "Small-sided games and designed constraints across handfighting, cl
 presenter: "Randy Wark"
 affiliation: "Cary Police Department, North Carolina"
 day: Saturday
-time: "9:00 AM"
+time: "8:00 AM"
+group: A
+room: "Mat room"
 topics: [Weapons, Control tactics]
 ---
 

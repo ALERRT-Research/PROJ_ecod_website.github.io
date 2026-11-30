@@ -3,8 +3,10 @@ title: "The Tri-Axial Scaffolding Framework for Task Learning"
 description: "Where to put a scaffold: a framework keyed to learner expertise, task complexity, and environmental dependence."
 presenter: "Collin Murray"
 affiliation: "Jefferson Parish Sheriff's Office / Clemson University"
-day: Friday
-time: "3:00 PM"
+day: Saturday
+time: "1:00 PM"
+group: B
+room: "Mat room (movable-wall room available)"
 topics: [Instructor development, Skill acquisition]
 ---
 

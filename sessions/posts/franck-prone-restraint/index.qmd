@@ -4,7 +4,9 @@ description: "Prone control taught as constraint manipulation, working backward 
 presenter: "Bryce Franck"
 affiliation: "Winnebago County Sheriff's Office, Rockford, Illinois"
 day: Friday
-time: "11:00 AM"
+time: "3:00 PM"
+group: B
+room: "Mat room"
 topics: [Control tactics]
 ---
 

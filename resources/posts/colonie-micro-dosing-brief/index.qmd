@@ -1,0 +1,24 @@
+---
+title: "An Evaluation of Micro-Dosing Training: Research Brief"
+description: "The John F. Finn Institute's evaluation of the Colonie Police Department's 13-week roll-call micro-dosing pilot, published by the New York State DCJS Research Consortium."
+author: "John F. Finn Institute and Colonie Police Department"
+date: 2026-11-30
+categories: [Publication]
+---
+
+**[Download the research brief (PDF, 3 pages)](colonie-micro-dosing-research-brief.pdf)**
+
+The Colonie Police Department (Town of Colonie, New York) ran a 13-week pilot that delivered 15-to-20-minute training sessions inside daily roll-call briefings. Each session drew on active recall of policy and legal standards, hands-on skill demonstrations, and tactical decision games. Researchers from the John F. Finn Institute evaluated the pilot with 57 patrol officers and nine sergeants across three shifts.
+
+What the evaluation found:
+
+- Active recall knowledge scores rose from a 51 percent pre-test average to 82 percent after the 13 weeks, with gains on all three shifts.
+- Mastery of portable radio operations rose from 33 percent at baseline to over 90 percent, and no officers needed improvement on tourniquet application at post-test.
+- Less-lethal results varied by platform and task, and infant choking response stood out as a gap that needs ongoing training.
+- Newer officers benefited most. Officers with more than ten years of service reported lower engagement and often saw the briefings as redundant.
+
+The brief closes with the researchers' recommendations and a practitioner update on what Colonie changed in 2026: moving to bi-weekly briefings, adding pause-point videos alongside tactical decision games, and a "Pitch a Program" initiative that lets line officers write scenarios. The practitioner changes have not been independently evaluated.
+
+Chief Jay Gerace presents this program at the 2026 workshop: [Micro Doses = Massive Impact](../../../sessions/posts/gerace-micro-dosing/index.qmd).
+
+*Published by the New York State Division of Criminal Justice Services Research Consortium, September 2026. The research design and conclusions are the work of the academic partner; DCJS and the State of New York do not endorse the program, methodology, or results. Shared here with the Colonie Police Department's permission.*

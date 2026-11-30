@@ -4,6 +4,10 @@
 #
 # The Program page, the home page grid, and the previous/next links on every
 # session page are built from these fields. There is nothing else to update.
+#
+# Split blocks: two sessions share a day and time, one with `group: A` and one
+# with `group: B`. Group A starts with the A session, Group B with the B
+# session, and they swap on the hour. A full-group session has no `group`.
 title: "Session title here"
 description: "One sentence: what this session demonstrates."
 presenter: "Presenter Name"
@@ -11,6 +15,8 @@ role: "Rank or job title (optional, delete this line if not needed)"
 affiliation: "Agency or affiliation"
 day: Friday            # must match a day in data/program.yml
 time: "8:00 AM"
+group: A              # A or B for a split block; delete this line for a full-group session
+room: "Classroom"
 topics: [Scenario design]
 ---
 

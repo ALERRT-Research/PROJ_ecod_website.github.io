@@ -3,8 +3,9 @@ title: "Scenario First: Training Adaptable Responders for Uncertain Environments
 description: "Hemorrhage control is the working example; scenario design is the subject."
 presenter: "Alex Odintsov"
 affiliation: "Abbotsford Police Department / Wolf Training Systems"
-day: Saturday
-time: "1:00 PM"
+day: Friday
+time: "9:00 AM"
+room: "Classroom"
 topics: [Scenario design, Tactical medicine]
 ---
 

@@ -4,7 +4,9 @@ description: "Feedback types, what each one does to motivation and attention, an
 presenter: "Chris Butler"
 affiliation: "Raptor Public Safety Coaching"
 day: Friday
-time: "9:00 AM"
+time: "10:00 AM"
+group: A
+room: "Classroom"
 topics: [Instructor development]
 ---
 

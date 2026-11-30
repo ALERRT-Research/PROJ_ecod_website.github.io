@@ -12,11 +12,19 @@
 -- previous/next links at the bottom.
 --
 -- Session front matter fields: title, description, presenter, role (optional),
--- affiliation, day (must match a day in program.yml), time ("8:00 AM"), topics.
+-- affiliation, day (must match a day in program.yml), time ("8:00 AM"), room,
+-- group (optional), topics.
+--
+-- Blocks. A session with no `group` is a full-group block: one hour, everyone.
+-- A split block is two hours and holds exactly two sessions with the same day
+-- and time, one with `group: A` and one with `group: B`. Group A starts with
+-- the A session and Group B with the B session; the groups swap on the hour,
+-- so each split session runs twice (at `time` and an hour later).
 
 local stringify = pandoc.utils.stringify
 local SESSION_MINUTES = 50
 local SLOT_MINUTES = 60
+local SPLIT_MINUTES = 120
 local UTC_OFFSET = "-06:00" -- Central Standard Time, in effect in December
 
 local MONTHS = { "January", "February", "March", "April", "May", "June", "July",
@@ -160,9 +168,15 @@ local function load_program()
           title_html = to_html(m.title), title = text(m.title),
           desc_html = to_html(m.description),
           presenter = text(m.presenter), role = text(m.role),
-          affiliation = text(m.affiliation),
+          affiliation = text(m.affiliation), room = text(m.room),
+          group = text(m.group):upper(),
           day = prog.days[di], day_i = di, mins = mins, topics = {},
         }
+        if s.group ~= "" and s.group ~= "A" and s.group ~= "B" then
+          error("program.lua: sessions/posts/" .. name .. " has `group: " .. s.group ..
+            "`; use A, B, or leave it out for a full-group session")
+        end
+        s.split = s.group ~= ""
         for _, t in ipairs(m.topics or {}) do
           local label = text(t)
           table.insert(s.topics, label)
@@ -173,8 +187,16 @@ local function load_program()
           prog.topics[label] = prog.topics[label] + 1
         end
         s.start_iso = iso(s.day.date, mins)
-        s.end_iso = iso(s.day.date, mins + SLOT_MINUTES)
-        s.when = s.day.name .. " " .. clock_full(mins)
+        s.end_iso = iso(s.day.date, mins + (s.split and SPLIT_MINUTES or SLOT_MINUTES))
+        if s.split then
+          local t1, ap1 = clock(mins)
+          local t2, ap2 = clock(mins + SLOT_MINUTES)
+          s.time_label = (ap1 == ap2) and (t1 .. " and " .. t2 .. " " .. ap2)
+            or (t1 .. " " .. ap1 .. " and " .. t2 .. " " .. ap2)
+        else
+          s.time_label = clock_full(mins)
+        end
+        s.when = s.day.name .. " " .. s.time_label
         table.insert(prog.sessions, s)
         prog.by_slug[name] = s
       end
@@ -183,11 +205,46 @@ local function load_program()
 
   table.sort(prog.sessions, function(a, b)
     if a.day_i ~= b.day_i then return a.day_i < b.day_i end
-    return a.mins < b.mins
+    if a.mins ~= b.mins then return a.mins < b.mins end
+    return a.group < b.group
   end)
+
+  -- group sessions that share a start time into blocks, and check each block
+  for _, day in ipairs(prog.days) do day.blocks = {} end
   for i, s in ipairs(prog.sessions) do
     s.index = i
     table.insert(s.day.sessions, s)
+    local blocks = s.day.blocks
+    local b = blocks[#blocks]
+    if not b or b.mins ~= s.mins then
+      b = { mins = s.mins, sessions = {} }
+      table.insert(blocks, b)
+    end
+    table.insert(b.sessions, s)
+  end
+  for _, day in ipairs(prog.days) do
+    for _, b in ipairs(day.blocks) do
+      local first, second = b.sessions[1], b.sessions[2]
+      if #b.sessions == 1 and not first.split then
+        b.split = false
+      elseif #b.sessions == 2 and first.group == "A" and second.group == "B" then
+        b.split = true
+        first.partner, second.partner = second, first
+      else
+        error("program.lua: the block at " .. day.name .. " " .. clock_full(b.mins) ..
+          " needs either one session with no `group`, or two sessions with `group: A` and `group: B`")
+      end
+      b.start_iso = first.start_iso
+      b.end_iso = first.end_iso
+      b.span = b.split and SPLIT_MINUTES or SLOT_MINUTES
+    end
+    for i = 2, #day.blocks do
+      local prev = day.blocks[i - 1]
+      if prev.mins + prev.span > day.blocks[i].mins then
+        error("program.lua: the block at " .. day.name .. " " .. clock_full(prev.mins) ..
+          " runs into the one at " .. clock_full(day.blocks[i].mins))
+      end
+    end
   end
   table.sort(prog.topic_order)
 
@@ -212,11 +269,64 @@ local function split_name(name)
   return first, last
 end
 
+-- The time cell on the Program page: "10:00 / & 11:00 AM" for a split block
+local function block_time_html(b)
+  local t1, ap1 = clock(b.mins)
+  if not b.split then
+    return string.format('<span class="prog-time">%s <small>%s</small></span>', t1, ap1)
+  end
+  local t2, ap2 = clock(b.mins + SLOT_MINUTES)
+  local first = (ap1 == ap2) and t1 or (t1 .. ' <small>' .. ap1 .. '</small>')
+  return string.format(
+    '<span class="prog-time">%s<span class="prog-time-and">&amp; %s <small>%s</small></span></span>',
+    first, t2, ap2)
+end
+
+-- "Group A starts here" or "Full group", then the room
+local function group_line_html(s)
+  local lead = s.split and ("Group " .. s.group .. " starts here") or "Full group"
+  local room = s.room ~= "" and ('<span>' .. esc(s.room) .. '</span>') or ""
+  return '<p class="prog-group"><strong>' .. lead .. '</strong>' .. room .. '</p>'
+end
+
 -- ---------- home page: the mat ----------
 
 local function mat_html(prog)
   local out = {}
   local first_date, last_date = prog.days[1].date, prog.days[#prog.days].date
+
+  -- One column per hour, shared by every day, so the same hour lines up from
+  -- day to day. An hour that is a break on some day and a session on none
+  -- (lunch) becomes a narrow gap column. A split block spans two columns.
+  local gstart, gend
+  for _, day in ipairs(prog.days) do
+    for _, b in ipairs(day.blocks) do
+      gstart = math.min(gstart or b.mins, b.mins)
+      gend = math.max(gend or 0, b.mins + b.span)
+    end
+  end
+  local cols, col_of = {}, {}
+  if gstart then
+    for h = gstart, gend - SLOT_MINUTES, SLOT_MINUTES do
+      local covered, brk = false, nil
+      for _, day in ipairs(prog.days) do
+        for _, b in ipairs(day.blocks) do
+          if h >= b.mins and h < b.mins + b.span then covered = true end
+        end
+        for _, k in ipairs(day.breaks) do
+          if k.mins == h then brk = brk or k end
+        end
+      end
+      table.insert(cols, (brk and not covered) and "3.25rem" or "minmax(0, 1fr)")
+      col_of[h] = #cols
+    end
+  end
+  local template = table.concat(cols, " ")
+  local function col(mins, span)
+    local c = col_of[gstart + math.floor((mins - gstart) / SLOT_MINUTES) * SLOT_MINUTES]
+    return string.format(' style="grid-column: %d / span %d"', c, span)
+  end
+
   table.insert(out, '<div class="mat">')
   for _, day in ipairs(prog.days) do
     if #day.sessions > 0 then
@@ -224,27 +334,37 @@ local function mat_html(prog)
       table.insert(out, string.format(
         '<div class="mat-daylabel"><strong>%s</strong><span>%s</span></div>',
         esc(day.name), esc(short_date(day.date))))
-      table.insert(out, '<div class="mat-tiles">')
-      local last_mins = day.sessions[#day.sessions].mins
+      table.insert(out, string.format('<div class="mat-tiles" style="grid-template-columns: %s">', template))
+      local blocks = day.blocks
+      local last_mins = blocks[#blocks].mins
       local bi = 1
-      for _, s in ipairs(day.sessions) do
-        -- a break that falls between sessions shows as a gap in the mat
-        while day.breaks[bi] and day.breaks[bi].mins <= s.mins do
-          if day.breaks[bi].mins > day.sessions[1].mins and day.breaks[bi].mins < last_mins then
-            table.insert(out, string.format('<span class="tile-gap"><span>%s</span></span>',
-              esc(day.breaks[bi].label)))
+      for _, b in ipairs(blocks) do
+        -- a break that falls between blocks shows as a gap in the mat
+        while day.breaks[bi] and day.breaks[bi].mins <= b.mins do
+          if day.breaks[bi].mins > blocks[1].mins and day.breaks[bi].mins < last_mins then
+            table.insert(out, string.format('<span class="tile-gap"%s><span>%s</span></span>',
+              col(day.breaks[bi].mins, 1), esc(day.breaks[bi].label)))
           end
           bi = bi + 1
         end
-        local first, last = split_name(s.presenter)
-        local t = clock(s.mins)
-        table.insert(out, string.format(
-          '<a class="tile" href="%s" data-start="%s" data-end="%s" data-when="%s" data-title="%s" ' ..
-          'aria-label="%s, %s: %s">' ..
-          '<span class="tile-time">%s</span><span class="tile-name"><span>%s</span> <strong>%s</strong></span></a>',
-          session_url(s), s.start_iso, s.end_iso, esc(s.when), esc(s.title),
-          esc(s.when), esc(s.presenter), esc(s.title),
-          t, esc(first), esc(last)))
+        local t1 = clock(b.mins)
+        local t2 = clock(b.mins + SLOT_MINUTES)
+        local time = b.split and (t1 .. '<span class="tile-and"> &amp; ' .. t2 .. '</span>') or t1
+        local place = col(b.mins, b.span / SLOT_MINUTES)
+        -- a split block is two stacked tiles across two hour columns
+        if b.split then table.insert(out, '<span class="tile-pair"' .. place .. '>') end
+        for _, s in ipairs(b.sessions) do
+          local first, last = split_name(s.presenter)
+          local grp = s.split and (", Group " .. s.group .. " first") or ""
+          table.insert(out, string.format(
+            '<a class="tile" href="%s"%s data-start="%s" data-end="%s" data-when="%s" data-title="%s" ' ..
+            'data-presenter="%s" data-group="%s" aria-label="%s%s, %s: %s">' ..
+            '<span class="tile-time">%s</span><span class="tile-name"><span>%s</span> <strong>%s</strong></span></a>',
+            session_url(s), b.split and "" or place, s.start_iso, s.end_iso, esc(s.when), esc(s.title),
+            esc(s.presenter), s.group, esc(s.when), grp, esc(s.presenter), esc(s.title),
+            time, esc(first), esc(last)))
+        end
+        if b.split then table.insert(out, '</span>') end
       end
       table.insert(out, '</div></div>')
     end
@@ -289,36 +409,52 @@ local function full_html(prog)
       '<header class="prog-day-head"><h2>%s <span>%s</span></h2><p><strong>%s.</strong> %s</p></header>',
       esc(day.name), esc(long_date(day.date)), esc(day.title), day.note_html))
 
-    if #day.sessions > 0 then
-      -- merge sessions and breaks into one running order
+    if #day.blocks > 0 then
+      -- merge blocks and breaks into one running order
       local rows = {}
-      for _, s in ipairs(day.sessions) do table.insert(rows, { mins = s.mins, s = s }) end
-      for _, b in ipairs(day.breaks) do table.insert(rows, { mins = b.mins, b = b }) end
+      for _, b in ipairs(day.blocks) do table.insert(rows, { mins = b.mins, block = b }) end
+      for _, b in ipairs(day.breaks) do table.insert(rows, { mins = b.mins, brk = b }) end
       table.sort(rows, function(a, b) return a.mins < b.mins end)
+
+      -- one session: a whole row for a full-group block, a card inside a split row
+      local function card(s, tag, cls, attrs, time)
+        local slugs, labels = {}, {}
+        for _, tp in ipairs(s.topics) do
+          table.insert(slugs, slugify(tp))
+          table.insert(labels, esc(tp))
+        end
+        local who = esc(s.presenter)
+        if who_line(s) ~= "" then who = who .. '<span>, ' .. esc(who_line(s)) .. '</span>' end
+        return string.format(
+          '<%s class="%s prog-session" data-topics="%s"%s>%s' ..
+          '<div class="prog-body">%s<h3><a href="%s">%s</a></h3>' ..
+          '<p class="prog-who">%s</p><p class="prog-desc">%s</p><p class="prog-topics">%s</p></div></%s>',
+          tag, cls, table.concat(slugs, " "), attrs, time,
+          group_line_html(s), session_url(s), s.title_html, who, s.desc_html,
+          table.concat(labels, ", "), tag)
+      end
 
       table.insert(out, '<ol class="prog-list">')
       for _, r in ipairs(rows) do
-        local t, ap = clock(r.mins)
-        local time = string.format('<span class="prog-time">%s <small>%s</small></span>', t, ap)
-        if r.b then
+        local b = r.block
+        if r.brk then
+          local t, ap = clock(r.mins)
           table.insert(out, string.format(
-            '<li class="prog-row prog-break">%s<span class="prog-break-label">%s</span></li>',
-            time, esc(r.b.label)))
+            '<li class="prog-row prog-break"><span class="prog-time">%s <small>%s</small></span>' ..
+            '<span class="prog-break-label">%s</span></li>',
+            t, ap, esc(r.brk.label)))
+        elseif not b.split then
+          table.insert(out, card(b.sessions[1], "li", "prog-row",
+            string.format(' data-start="%s" data-end="%s"', b.start_iso, b.end_iso),
+            block_time_html(b)))
         else
-          local s = r.s
-          local slugs, labels = {}, {}
-          for _, tp in ipairs(s.topics) do
-            table.insert(slugs, slugify(tp))
-            table.insert(labels, esc(tp))
-          end
-          local who = esc(s.presenter)
-          if who_line(s) ~= "" then who = who .. '<span>, ' .. esc(who_line(s)) .. '</span>' end
           table.insert(out, string.format(
-            '<li class="prog-row prog-session" data-topics="%s" data-start="%s" data-end="%s">%s' ..
-            '<div class="prog-body"><h3><a href="%s">%s</a></h3>' ..
-            '<p class="prog-who">%s</p><p class="prog-desc">%s</p><p class="prog-topics">%s</p></div></li>',
-            table.concat(slugs, " "), s.start_iso, s.end_iso, time,
-            session_url(s), s.title_html, who, s.desc_html, table.concat(labels, ", ")))
+            '<li class="prog-row prog-split" data-start="%s" data-end="%s">%s<div class="prog-pair">',
+            b.start_iso, b.end_iso, block_time_html(b)))
+          for _, s in ipairs(b.sessions) do
+            table.insert(out, card(s, "div", "prog-card", "", ""))
+          end
+          table.insert(out, '</div></li>')
         end
       end
       table.insert(out, '</ol>')
@@ -361,18 +497,37 @@ local function current_session(prog_loader)
   return prog.by_slug[slug], prog
 end
 
+local function run_span(mins)
+  local a, ap1 = clock(mins)
+  local b, ap2 = clock(mins + SESSION_MINUTES)
+  if ap1 == ap2 then return a .. " to " .. b .. " " .. ap2 end
+  return a .. " " .. ap1 .. " to " .. b .. " " .. ap2
+end
+
 local function session_meta_html(s)
-  local t1 = clock_full(s.mins)
-  local t2 = clock_full(s.mins + SESSION_MINUTES)
+  local runs
+  if s.split then
+    local other = (s.group == "A") and "B" or "A"
+    runs = string.format('<span>Group&nbsp;%s: %s</span><span>Group&nbsp;%s: %s</span>',
+      s.group, run_span(s.mins), other, run_span(s.mins + SLOT_MINUTES))
+  else
+    runs = '<span>' .. run_span(s.mins) .. ', full group</span>'
+  end
   local who = '<strong>' .. esc(s.presenter) .. '</strong>'
   if who_line(s) ~= "" then who = who .. '<span>' .. esc(who_line(s)) .. '</span>' end
+  local where = '<strong>' .. esc(s.room ~= "" and s.room or "Room to be announced") .. '</strong>'
+  if s.partner then
+    where = where .. string.format('<span>Opposite <a href="%s">%s</a></span>',
+      session_url(s.partner), esc(s.partner.presenter))
+  end
   local topics = {}
   for _, tp in ipairs(s.topics) do table.insert(topics, esc(tp)) end
   local out = {
     '<div class="session-meta">',
-    string.format('<p class="session-when"><strong>%s, %s</strong><span>%s to %s</span></p>',
-      esc(s.day.name), esc(long_date(s.day.date)), t1, t2),
+    string.format('<p class="session-when"><strong>%s, %s</strong>%s</p>',
+      esc(s.day.name), esc(long_date(s.day.date)), runs),
     '<p class="session-who">' .. who .. '</p>',
+    '<p class="session-where">' .. where .. '</p>',
   }
   if #topics > 0 then
     table.insert(out, '<p class="session-topics">' .. table.concat(topics, ", ") .. '</p>')

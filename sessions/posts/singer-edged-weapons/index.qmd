@@ -6,6 +6,8 @@ role: "Head Coach"
 affiliation: "SBG Athens"
 day: Saturday
 time: "10:00 AM"
+group: B
+room: "Open space in movable-wall room"
 topics: [Weapons, Control tactics]
 ---
 

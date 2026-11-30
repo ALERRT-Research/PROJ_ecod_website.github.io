@@ -14,7 +14,7 @@ page-layout: custom
 [Designing training that transfers]{.hero-tag}
 
 ::: {.hero-facts}
-December 3 to 6, 2026, at TBarM Resort in New Braunfels, Texas. Sixty seats, [x]{.session-count} sessions, one room.
+December 3 to 6, 2026, at TBarM Resort in New Braunfels, Texas. Sixty seats, [x]{.session-count} sessions, everyone sees every one.
 :::
 
 ::: {.hero-ctas}
@@ -61,7 +61,7 @@ The goal for every attendee is the same: leave with something you can use in you
 
 ## Fifty minutes, and the clock favors the mat
 
-Every session runs the same way, in front of the whole room.
+Most blocks are split: the room divides into Group A and Group B, each group starts with a different presenter, and the groups swap on the hour. Each rotation is 50 minutes, followed by 10 minutes for turnover, and every rotation runs the same way.
 
 ::: {.format-bar}
 ::: {.seg-demo}
@@ -71,11 +71,14 @@ Every session runs the same way, in front of the whole room.
 [15 min]{.seg-min} [What and why]{.seg-label}
 :::
 ::: {.seg-qa}
-[10 min]{.seg-min} [The room pushes back]{.seg-label}
+[10 min]{.seg-min} [Audience input and Q&A]{.seg-label}
+:::
+::: {.seg-turn}
+[10 min]{.seg-min} [Turnover]{.seg-label}
 :::
 :::
 
-[Single track, no live fire. Sims, scenarios, and mat work.]{.format-caption}
+[One track, everyone sees every session. No live fire: sims, scenarios, and mat work.]{.format-caption}
 
 :::
 :::

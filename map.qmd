@@ -1,6 +1,6 @@
 ---
 title: "Who's coming"
-description: "Sixty seats, one room, and people converging on the Texas Hill Country from all over."
+description: "Sixty seats, one resort, and people converging on the Texas Hill Country from all over."
 format:
   html:
     include-in-header:

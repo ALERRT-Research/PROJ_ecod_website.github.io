@@ -5,7 +5,9 @@ presenter: "Jay Gerace"
 role: "Chief of Police"
 affiliation: "Town of Colonie, New York"
 day: Friday
-time: "4:00 PM"
+time: "3:00 PM"
+group: A
+room: "Classroom"
 topics: [Instructor development, Decision-making]
 ---
 
@@ -17,5 +19,6 @@ In September 2025, the Colonie Police Department replaced conventional roll call
 
 Chief Gerace leads the Town of Colonie Police Department with over 27 years in law enforcement. An FBI National Academy graduate, he holds a gubernatorial appointment to the New York State Municipal Police Training Council and has spoken before the National Academy of Sciences on behavioral health emergencies and modern restraint. His work appears in the FBI Law Enforcement Bulletin, Police Chief Magazine, Police1, and Translational Criminology.
 
-<!-- Materials: drop slides/handouts in this folder and list them under a
-     '## Materials' heading here, e.g. - [Slides (PDF)](slides.pdf) -->
+## Materials
+
+- [An Evaluation of Micro-Dosing Training: Research Brief (PDF)](../../../resources/posts/colonie-micro-dosing-brief/colonie-micro-dosing-research-brief.pdf), the Finn Institute's evaluation of the Colonie pilot. [More about the brief](../../../resources/posts/colonie-micro-dosing-brief/index.qmd).

@@ -235,8 +235,9 @@ summary:focus-visible {
   span { font-size: 0.82rem; color: #C3D0F3; }
 }
 
+// Columns are hours, shared by every day (set inline by _filters/program.lua)
 .mat-tiles {
-  display: flex;
+  display: grid;
   gap: 3px;
 }
 
@@ -292,6 +293,22 @@ summary:focus-visible {
   .tile-time { color: $ink; }
 }
 
+// A split block: two sessions at once, stacked, twice the width of a one-hour tile
+.tile-pair {
+  flex: 2 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  .tile {
+    flex: 1 1 0;
+    min-height: 2.8rem;
+    padding: 0.35rem 0.6rem 0.4rem;
+  }
+  .tile-name span { display: none; }
+}
+
 .tile-gap {
   flex: 0 0 3.25rem;
   display: flex;
@@ -326,7 +343,7 @@ summary:focus-visible {
     gap: 0.4rem;
     margin-bottom: 0.4rem;
   }
-  .mat-tiles { flex-direction: column; }
+  .mat-tiles { display: flex; flex-direction: column; }
   .tile {
     flex: 0 0 auto;
     min-height: 3.5rem;
@@ -336,8 +353,12 @@ summary:focus-visible {
     gap: 0.6rem;
     padding: 0.45rem 0.6rem;
   }
-  .tile-time { flex: 0 0 2.4rem; }
+  .tile-time { flex: 0 0 2.4rem; line-height: 1.15; }
+  .tile-and { display: block; }
   .tile-name strong { font-size: 0.95rem; }
+  .tile-pair { flex: 0 0 auto; }
+  .tile-pair .tile { min-height: 3.5rem; padding: 0.45rem 0.6rem; }
+  .tile-pair .tile-time { flex-basis: 3.2rem; }
   .tile-gap { flex: 0 0 1.7rem; }
   .mat-line { grid-column: 1 / -1; margin-left: 0; }
 }
@@ -410,9 +431,16 @@ summary:focus-visible {
   .seg-label { display: block; font-size: 0.9rem; line-height: 1.25; }
 }
 
-.seg-demo { flex: 0 0 50%; background: $blue; color: $white; }
-.seg-why  { flex: 0 0 30%; background: $ink; color: $white; }
-.seg-qa   { flex: 0 0 20%; background: #DCE2F0; color: $ink; }
+// The bar is the whole hour: a 50-minute rotation, then 10 minutes of turnover
+.seg-demo { flex: 0 0 41.667%; background: $blue; color: $white; }
+.seg-why  { flex: 0 0 25%; background: $ink; color: $white; }
+.seg-qa   { flex: 0 0 16.667%; background: #DCE2F0; color: $ink; }
+.seg-turn {
+  flex: 0 0 16.667%;
+  background: repeating-linear-gradient(135deg, $white 0 8px, #EEF1F7 8px 16px);
+  box-shadow: inset 0 0 0 1px $line;
+  color: $slate;
+}
 
 .format-caption { color: $slate; }
 
@@ -426,6 +454,7 @@ summary:focus-visible {
   .seg-demo { min-height: 7.5rem; }
   .seg-why  { min-height: 4.5rem; }
   .seg-qa   { min-height: 3rem; }
+  .seg-turn { min-height: 3rem; }
 }
 
 .split {
@@ -653,6 +682,32 @@ summary:focus-visible {
 
 .prog-topics { font-size: 0.8rem; color: $slate; margin-top: 0.4rem !important; }
 
+.prog-time-and { display: block; }
+
+// Which group starts here, and the room
+.prog-group {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  margin-bottom: 0.35rem !important;
+  strong { color: $blue; font-weight: 700; }
+  span { color: $slate; margin-left: 0.4rem; }
+}
+
+// A split block: the two sessions side by side
+.prog-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.prog-card {
+  border-left: 3px solid $line;
+  padding-left: 0.85rem;
+}
+
+.prog-card[hidden] { display: none; }
+.prog-filtered .prog-card { border-left-color: transparent; padding-left: 0; }
+
 .prog-break {
   padding: 0.6rem 0;
   align-items: baseline;
@@ -688,14 +743,15 @@ summary:focus-visible {
   .prog-time { font-size: 1rem; }
   .prog-time small { display: block; }
   .prog-break .prog-time small { display: inline; }
+  .prog-pair { grid-template-columns: 1fr; gap: 1rem; }
 }
 
 // ---------- Session pages ----------
 
 .session-meta {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
   margin: 0 0 2.25rem;
 
   p {
