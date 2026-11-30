@@ -45,7 +45,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-196af4d2d320f4d6895146274b8e55be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2b14b2f591c4cbda6ace8b1a658c5882.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -224,7 +224,7 @@ San Marcos, TX 78666</p>
 </section>
 <section id="the-four-days" class="level2">
 <h2 data-anchor-id="the-four-days">The four days</h2>
-<p>Arrive Thursday, December 3, in time for dinner. Friday and Saturday are full session days, everyone in the same room. Sunday morning is breakfast, an informal wrap-up, and checkout. The <a href="./program.html">program</a> has the running order.</p>
+<p>Arrive Thursday, December 3: workshop check-in opens at 5:00 PM in the Texas Sage Room, and dinner is at 6:00. Friday and Saturday are full session days. For most blocks the room splits into Group A and Group B, and the groups swap on the hour, so everyone sees every session. Sunday morning is breakfast, an informal wrap-up, and checkout. The <a href="./program.html">program</a> has the running order.</p>
 </section>
 <section id="questions" class="level2">
 <h2 data-anchor-id="questions">Questions</h2>
@@ -323,18 +323,34 @@ Will photos from the workshop be available?
     var last = new Date(line.getAttribute("data-last") + "T23:59:59-06:00");
     var status = textEl.textContent;
     var tiles = Array.prototype.slice.call(document.querySelectorAll(".tile"));
-    var nowTile = tiles.filter(function (t) { return t.classList.contains("is-now"); })[0];
-    var nextTile = tiles.filter(function (t) { return t.classList.contains("is-next"); })[0];
+    var nowTiles = tiles.filter(function (t) { return t.classList.contains("is-now"); });
+    var nextTiles = tiles.filter(function (t) { return t.classList.contains("is-next"); });
+
+    // In a split block each group starts with its own presenter, then they swap on the hour
+    function withGroup(t) {
+      var g = t.getAttribute("data-group");
+      if (!g) return t.getAttribute("data-presenter");
+      var firstHour = now < new Date(new Date(t.getAttribute("data-start")).getTime() + 3600000);
+      var group = firstHour ? g : (g === "A" ? "B" : "A");
+      return t.getAttribute("data-presenter") + " with Group " + group;
+    }
 
     if (now < first) {
       var days = Math.ceil((first - now) / 86400000);
       status = (days === 1 ? "One day" : days + " days") + " until dinner on " +
         line.getAttribute("data-first-label") + ". Pick a session to read about it.";
-    } else if (nowTile) {
-      status = "On now: " + nowTile.getAttribute("data-title");
+    } else if (nowTiles.length > 1) {
+      status = "On now: " + nowTiles.map(withGroup).join(", ") + ".";
       line.classList.add("is-live");
-    } else if (nextTile) {
-      status = "Next, " + nextTile.getAttribute("data-when") + ": " + nextTile.getAttribute("data-title");
+    } else if (nowTiles.length) {
+      status = "On now: " + nowTiles[0].getAttribute("data-title");
+      line.classList.add("is-live");
+    } else if (nextTiles.length > 1) {
+      status = "Next, " + nextTiles[0].getAttribute("data-when") + ": " +
+        nextTiles.map(function (t) { return t.getAttribute("data-presenter"); }).join(" and ") + ".";
+      line.classList.add("is-live");
+    } else if (nextTiles.length) {
+      status = "Next, " + nextTiles[0].getAttribute("data-when") + ": " + nextTiles[0].getAttribute("data-title");
       line.classList.add("is-live");
     } else if (!started) {
       status = "Arrival day. Check in at TBarM, then dinner. Sessions start in the morning.";
@@ -379,6 +395,10 @@ Will photos from the workshop be available?
           var match = !topic || (" " + row.getAttribute("data-topics") + " ").indexOf(" " + topic + " ") > -1;
           row.hidden = !match;
           if (match) shown++;
+        });
+        // A split block hides when neither of its two sessions matches
+        Array.prototype.forEach.call(document.querySelectorAll(".prog-split"), function (block) {
+          block.hidden = !block.querySelector(".prog-card:not([hidden])");
         });
         document.body.classList.toggle("prog-filtered", !!topic);
         if (topic) {
